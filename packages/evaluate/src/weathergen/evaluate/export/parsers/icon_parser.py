@@ -42,7 +42,6 @@ _logger.setLevel(logging.INFO)
 def _identity(spec):
     return (*spec.parameter, *spec.first, *spec.second, spec.processing)
 
-
 def _coordinates(lat, lon):
     # Promote before wrapping: float32 + 180 would round already-normalized longitudes.
     lat, lon = np.asarray(lat, dtype=np.float64), np.asarray(lon, dtype=np.float64)
@@ -109,16 +108,49 @@ class IconParser(CfParser):
             self.close()
             raise
 
+    def og_prototype(name, spec):
+        if spec.level_type == "pl" or name == "z":
+            prefix = name.split("_")[0]
+            parameter = (0, 2, 8) if prefix == "w" else PRESSURE_PARAMETERS[prefix]
+            return "pl", _identity(FieldSpec(parameter, (100, -2, 700 if prefix == "w" else 500)))
+        if name in ("100u", "100v"):
+            spec = FIELD_SPECS["10" + name[-1]]
+        elif name in ("PLCOV", "SKC", "sdor", "anor", "slor", "isor"):
+            spec = FIELD_SPECS["lsm"]
+        elif name == "skt":
+            spec = FieldSpec((0, 0, 0))
+        elif name in ("ro", "ro_6h", "tp_6h"):
+            spec = FIELD_SPECS["tp"]
+        elif name in ("ssrd", "ssrd_6h", "strd_6h"):
+            spec = FIELD_SPECS["strd"]
+        return "sfc", _identity(spec)
+
     def _prototype(self, spec, name):
         if spec.get("level_type", "sfc") == "pl" or "z" in name:
             prefix = name.split("_")[0]
-            param_dict = self.config.variables[prefix]
-            param_dict["first"] = (100, -2, 700)
+            try:
+                param_dict = self.config.variables[prefix]
+            except:
+                for key, value in self.config.variables.items():
+                    if "icon_name" in value and value["icon_name"] == prefix:
+                        param_dict = value
+                        break
+                else:
+                    raise ValueError(f"Unknown channel prefix: {prefix}")
+            param_dict["first"] = (100, -2, 500)
             if prefix == "w":
                 param_dict["parameter"] = (0, 2, 8)
-                param_dict["second"] = (100, -2, 500)
-        else:
+                param_dict["second"] = (100, -2, 700)
+        elif name in self.config.variables:
             param_dict = self.config.variables[name]
+        else:
+            # check icon_name
+            for _, value in self.config.variables.items():
+                if "icon_name" in value and value["icon_name"] == name:
+                    param_dict = value
+                    break
+            else:
+                raise ValueError(f"Unknown channel: {name}")
         if "first" not in param_dict:
             param_dict["first"] =  (1, None, None) # surface
         if "second" not in param_dict:
@@ -137,6 +169,7 @@ class IconParser(CfParser):
         return param_dict["level_type"], (*param_dict["parameter"], *param_dict["first"], *param_dict["second"])
 
     def _field_spec(self, name, metadata):
+        print("Fetching field spec for", name)
         FIELD_SPECS = self.config.variables
         if name in FIELD_SPECS:
             spec = FIELD_SPECS[name]
@@ -154,17 +187,36 @@ class IconParser(CfParser):
                     raise ValueError(f"Invalid VMAX_10M period: {period}")
                 spec = replace(spec, duration=minutes[1] - minutes[0])
             return spec
-        match = re.fullmatch(r"(z|q|t|u|v|w)_(\d+)", name)
-        print("match",match)
-        print("match[1]", match[1])
-        print("match[2]", match[2])
-        if match and int(match[2]) in self.config.levels:
+        #split string with _
+        if "_" in name:
+            match = name.split("_")
+            if match[1].isdigit():
+                match[1] = int(match[1])
+            else:
+                match = []
+        else:
+            match = []
+        if match and int(match[1]) in self.config.levels:
             print("match is valid and level is in config.levels")
-            param_dict = FIELD_SPECS[match[1]]
-            param_dict["first"] = (100, -2, int(match[2]))
+            try:
+                param_dict = FIELD_SPECS[match[1]]
+            except:
+                for _, value in FIELD_SPECS.items():
+                    if "icon_name" in value and value["icon_name"] == match[0]:
+                        param_dict = value
+                        break
+                else:
+                    raise ValueError(f"Unmapped ICON physical channel: {name}")
+            param_dict["first"] = (100, -2, int(match[1]))
             param_dict["level_type"] = "pl"
             return param_dict
-        raise ValueError(f"Unmapped ICON physical channel: {name}")
+        for _, value in FIELD_SPECS.items():
+            if "icon_name" in value and value["icon_name"] == name:
+                param_dict = value
+                break
+        else:
+            raise ValueError(f"Unmapped ICON physical channel: {name}")
+        return param_dict
 
     def _message_identity(self, handle):
         keys = (

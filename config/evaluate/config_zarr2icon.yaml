@@ -29,46 +29,59 @@ variables:
   z:
     parameter: [0, 3, 4]
     level_type: "pl"
+    icon_name: "PIS"
   q: 
     parameter: [0, 1, 0]
     level_type: "pl"
+    icon_name: "QV"
   t: 
     parameter: [0, 0, 0]
     level_type: "pl"
+    icon_name: "T"
   u:
     parameter: [0, 2, 2]
     level_type: "pl"
+    icon_name: "U"
   v:
     parameter: [0, 2, 3]
     level_type: "pl"
+    icon_name: "V"
   w:
     parameter: [0, 2, 9]
     level_type: "pl"
+    icon_name: "W"
   100u: 
     parameter: [0, 2, 2]
     first: [103, 0, 100]
   10u:
     parameter: [0, 2, 2]
     first: [103, 0, 10]
+    icon_name: "U_10M"
   100v:  
     parameter: [0, 2, 3]
     first: [103, 0, 100]
   10v:
     parameter: [0, 2, 3]
     first: [103, 0, 10]
+    icon_name: "V_10M"
   2t:
     parameter: [0, 0, 0]
     first: [103, 0, 2]
+    icon_name: "T_2M"
   2d:
     parameter: [0, 0, 6]
     first: [103, 0, 2]
+    icon_name: "TD_2M"
   skt:
     parameter: [0, 0, 17]
+    icon_name: "SKT"
   sp:
     parameter: [0, 3, 0]
+    icon_name: "PS"
   msl:
     parameter: [0, 3, 1]
     first: [101, None, None]
+    icon_name: "PMSL"
   CAPE_ML:
     parameter: [0, 7, 6]
     first: [192, None, None]
@@ -87,18 +100,23 @@ variables:
     parameter: [0, 6, 22]
     first: [100, -2, 0]
     second: [100, -2, 400]
+    icon_name: "CLCH"
   mcc:
     parameter: [0, 6, 22]
     first: [100, -2, 400]
     second: [100, -2, 800]
+    icon_name: "CLCM"
   lcc:
     parameter: [0, 6, 22]
     first: [100, -2, 800]
     second: [1, None, None]
+    icon_name: "CLCL"
   tcc:
     parameter: [0, 6, 1]
+    icon_name: "CLCT"
   lsm:
     parameter: [2, 0, 0]
+    icon_name: "FR_LAND"
   PLCOV:
     parameter: [2, 0, 4]
   SKC:
@@ -107,12 +125,16 @@ variables:
     parameter: [2, 3, 196]
   sdor:
     parameter: [0, 3, 20]
+    icon_name: "SSO_STDH"
   anor:
     parameter: [0, 3, 21]
+    icon_name: "SSO_THETA"
   slor:
     parameter: [0, 3, 22]
+    icon_name: "SSO_SIGMA"
   isor:
     parameter: [0, 3, 24]
+    icon_name: "SSO_GAMMA"
   W_SO:
     parameter: [2, 3, 20]
     first: [106, 2, 1]
@@ -121,24 +143,29 @@ variables:
     parameter: [0, 1, 52]
     processing: 1
     duration: 60
+    icon_name: "TOT_PREC_1H"
   tp_6h:
     parameter: [0, 1, 52]
     processing: 1
     duration: 360
+    icon_name: "TOT_PREC_6H"
   ro:
     parameter: [2, 0, 5]
     first: [106, 2, 0]
     processing: 1
     duration: 60
+    icon_name: "RUNOFF_S_1H_0"
   ro_6h:
     parameter: [2, 0, 5]
     first: [106, 2, 0]
     processing: 1
     duration: 360
+    icon_name: "RUNOFF_S_6H_0"
   ssrd:
     parameter: [0, 4, 7]
     processing: 0
     duration: 1 / 3600
+    icon_name: "ssrd_1h"
   ssrd_6h:
     parameter: [0, 4, 7]
     processing: 0
@@ -148,6 +175,7 @@ variables:
     processing: 0
     duration: 60
     factor: 1 / 3600
+    icon_name: "strd_1h"
   strd_6h:
     parameter: [0, 5, 3]
     processing: 0
