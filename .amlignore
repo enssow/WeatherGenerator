@@ -1,1 +1,33 @@
-./datasets/era5-o96-2023-12-6h-v8.zarr
+./datasets
+# Git metadata
+.git/
+
+# Python environments
+.venv/
+
+# Python caches
+__pycache__/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Datasets
+data/
+datasets/
+*.nc
+*.grib
+*.grb
+*.zarr/
+
+# Model checkpoints
+checkpoints/
+*.ckpt
+*.pth
+*.pt
+
+# Training outputs
+outputs/
+logs/
+wandb/
+lightning_logs/
+.github
