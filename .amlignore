@@ -1,9 +1,7 @@
-./datasets
 # Git metadata
 .git/
 
-# Python environments
-.venv/
+./datasets/era5-o96-2023-12-6h-v8.zarr/
 
 # Python caches
 __pycache__/
@@ -12,8 +10,6 @@ __pycache__/
 .ruff_cache/
 
 # Datasets
-data/
-datasets/
 *.nc
 *.grib
 *.grb
